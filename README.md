@@ -24,15 +24,3 @@ $adapter = new AwsSqsAdapter($awsRegion, $awsKey, $awsSecret, $sqsEndpoint);
 $queueService = new QueueService($adapter);
 ```
 The SQS endpoint is optional and is only necessary for non-AWS SQS-providers (like ElasticMQ).
-
-#### Azure
-```php
-use BayWaReLusy\QueueTools\QueueService;
-use BayWaReLusy\QueueTools\Adapter\AzureQueueAdapter;
-
-$adapter = new AzureQueueAdapter($queueEndpoint, $sasToken);
-$queueService = new QueueService($adapter);
-```
-
-If the queue Endpoint doesn't refer to azure (xxx.core.windows.net), it will use the local instance of Azurite instead 
-with default values
