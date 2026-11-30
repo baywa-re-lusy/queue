@@ -45,7 +45,7 @@ class QueueService
      * @param QueueAdapterInterface $adapter The adapter.
      * @return $this Provides a fluent interface.
      */
-    public function setAdapter(QueueAdapterInterface $adapter)
+    public function setAdapter(QueueAdapterInterface $adapter): static
     {
         $this->adapter = $adapter;
         return $this;
@@ -56,7 +56,7 @@ class QueueService
      *
      * @return QueueAdapterInterface The adapter.
      */
-    public function getAdapter()
+    public function getAdapter(): QueueAdapterInterface
     {
         return $this->adapter;
     }
@@ -78,7 +78,9 @@ class QueueService
      * @param string $messageBody
      * @param string|null $messageGroupId In case of a FIFO queue, messages can be grouped
      * @param string|null $messageDeduplicationId In case of a FIFO queue, a deduplication ID can be provided
+     * @param int|null $delaySeconds
      * @return QueueService Fluent interface
+     * @throws QueueException
      */
     public function sendMessage(
         string $queueUrl,
@@ -86,11 +88,9 @@ class QueueService
         ?string $messageGroupId = null,
         ?string $messageDeduplicationId = null,
         ?int $delaySeconds = null,
-    ) {
+    ): static {
         // Check first if we are running in a console
-        if ($this->output) {
-            $this->output->writeln((new \DateTime())->format('[c] ') . "Sending a message on $queueUrl ...");
-        }
+        $this->output?->writeln((new \DateTime())->format('[c] ') . "Sending a message on $queueUrl ...");
 
         $this->getAdapter()->sendMessage(
             $queueUrl,
@@ -110,7 +110,9 @@ class QueueService
      * @param string[] $messageBodies
      * @param string|null $messageGroupId In case of a FIFO queue, messages can be grouped
      * @param string|null $messageDeduplicationId In case of a FIFO queue, a deduplication ID can be provided
+     * @param int|null $delaySeconds
      * @return QueueService Fluent interface
+     * @throws QueueException
      */
     public function sendMessages(
         string $queueUrl,
@@ -118,11 +120,9 @@ class QueueService
         ?string $messageGroupId = null,
         ?string $messageDeduplicationId = null,
         ?int $delaySeconds = null,
-    ) {
+    ): static {
         // Check first if we are running in a console
-        if ($this->output) {
-            $this->output->writeln((new \DateTime())->format('[c] ') . "Sending messages on $queueUrl ...");
-        }
+        $this->output?->writeln((new \DateTime())->format('[c] ') . "Sending messages on $queueUrl ...");
 
         $this->getAdapter()->sendMessages(
             $queueUrl,
@@ -145,9 +145,7 @@ class QueueService
     public function receiveMessage(string $queueUrl): ?Message
     {
         // Check first if we are running in a console
-        if ($this->output) {
-            $this->output->writeln((new \DateTime())->format('[c] ') . "Checking queue for messages on $queueUrl ...");
-        }
+        $this->output?->writeln((new \DateTime())->format('[c] ') . "Checking queue for messages on $queueUrl ...");
 
         $adapter = $this->getAdapter();
 
@@ -165,19 +163,17 @@ class QueueService
      * @param Message $message
      * @return QueueService Fluent interface
      */
-    public function deleteMessage(string $queueUrl, Message $message)
+    public function deleteMessage(string $queueUrl, Message $message): static
     {
         // Check first if we are running in a console
-        if ($this->output) {
-            $this->output->writeln(
-                sprintf(
-                    "[%s] Deleting message %s on queue %s ...",
-                    (new \DateTime())->format('c'),
-                    $message->getReceiptHandle(),
-                    $queueUrl
-                )
-            );
-        }
+        $this->output?->writeln(
+            sprintf(
+                "[%s] Deleting message %s on queue %s ...",
+                (new \DateTime())->format('c'),
+                $message->getReceiptHandle(),
+                $queueUrl
+            )
+        );
 
         $this->getAdapter()->deleteMessage($queueUrl, $message);
 
@@ -195,7 +191,7 @@ class QueueService
         string $queueUrl,
         Message $message,
         int $visibilityTimeout
-    ) {
+    ): static {
         if ($this->output) {
             $this->output->writeln(
                 sprintf(
